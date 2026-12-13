@@ -1,0 +1,337 @@
+
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CODEGEN AI</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #090d18;
+  color: #f5f7ff;
+  min-height: 100vh;
+}
+
+header {
+  padding: 20px 7%;
+  border-bottom: 1px solid #252d42;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: bold;
+  color: #8b9cff;
+}
+
+.status {
+  color: #70e5b1;
+  font-size: 12px;
+}
+
+main {
+  width: 90%;
+  max-width: 900px;
+  margin: 65px auto;
+}
+
+.hero {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.hero h1 {
+  font-size: clamp(32px, 7vw, 52px);
+  margin-bottom: 15px;
+}
+
+.hero h1 span {
+  color: #8b9cff;
+}
+
+.hero p {
+  color: #9ba6bd;
+  line-height: 1.7;
+}
+
+.panel {
+  background: #121a2c;
+  border: 1px solid #29334c;
+  border-radius: 18px;
+  padding: 24px;
+}
+
+label {
+  display: block;
+  margin: 15px 0 9px;
+  color: #cbd4e8;
+  font-size: 14px;
+}
+
+textarea, select {
+  width: 100%;
+  background: #0a1020;
+  color: white;
+  border: 1px solid #303c57;
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 15px;
+  outline: none;
+}
+
+textarea {
+  min-height: 140px;
+  resize: vertical;
+}
+
+textarea:focus, select:focus {
+  border-color: #8295ff;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+button {
+  border: none;
+  cursor: pointer;
+  border-radius: 10px;
+  padding: 14px 20px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.generate {
+  width: 100%;
+  margin-top: 22px;
+  background: linear-gradient(90deg, #647cff, #a16cff);
+  color: white;
+}
+
+.generate:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.output {
+  margin-top: 25px;
+  display: none;
+}
+
+.output-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+pre {
+  background: #080c16;
+  border: 1px solid #29334c;
+  border-radius: 12px;
+  padding: 18px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-height: 150px;
+  color: #b9d8ff;
+  line-height: 1.6;
+}
+
+.secondary {
+  background: #26334e;
+  color: white;
+  margin: 3px;
+}
+
+#message {
+  margin-top: 15px;
+  color: #f5c978;
+  font-size: 14px;
+  text-align: center;
+}
+
+footer {
+  text-align: center;
+  color: #66718a;
+  padding: 30px;
+  font-size: 12px;
+}
+
+@media(max-width: 600px) {
+  main {
+    margin: 40px auto;
+  }
+
+  .options {
+    grid-template-columns: 1fr;
+  }
+
+  .panel {
+    padding: 17px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">✦ CODEGEN AI</div>
+  <div class="status">● AI STUDIO</div>
+</header>
+
+<main>
+
+  <section class="hero">
+    <h1>Build Anything <span>with AI.</span></h1>
+    <p>Idea anda. Kod anda. Dikuasakan oleh AI.</p>
+  </section>
+
+  <section class="panel">
+
+    <label for="prompt">Apa yang anda mahu bina?</label>
+
+    <textarea id="prompt" placeholder="Contoh: Buat website kedai online yang moden dan profesional..."></textarea>
+
+    <div class="options">
+
+      <div>
+        <label for="language">Bahasa pengaturcaraan</label>
+        <select id="language">
+          <option>HTML, CSS & JavaScript</option>
+          <option>JavaScript</option>
+          <option>Python</option>
+          <option>PHP</option>
+          <option>Java</option>
+          <option>C++</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="mode">Gaya kod</label>
+        <select id="mode">
+          <option>Professional</option>
+          <option>Simple</option>
+          <option>Complete</option>
+        </select>
+      </div>
+
+    </div>
+
+    <button class="generate" id="generateBtn" onclick="generateCode()">
+      ✨ Generate Code
+    </button>
+
+    <div id="message"></div>
+
+    <div class="output" id="output">
+
+      <div class="output-top">
+        <strong>Generated Code</strong>
+        <div>
+          <button class="secondary" onclick="copyCode()">Copy</button>
+          <button class="secondary" onclick="downloadCode()">Download</button>
+        </div>
+      </div>
+
+      <pre><code id="codeResult"></code></pre>
+
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  CODEGEN AI © 2026 — AI Powered Code Generator
+</footer>
+
+<script>
+async function generateCode() {
+  const prompt = document.getElementById("prompt").value.trim();
+  const language = document.getElementById("language").value;
+  const mode = document.getElementById("mode").value;
+  const button = document.getElementById("generateBtn");
+  const message = document.getElementById("message");
+  const output = document.getElementById("output");
+
+  if (!prompt) {
+    message.textContent = "Sila masukkan arahan anda dahulu.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "⏳ Sedang menjana...";
+  message.textContent = "AI sedang menulis kod anda...";
+  output.style.display = "none";
+
+  try {
+    const response = await fetch("/api/generate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        prompt,
+        language,
+        mode
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || "Gagal menjana kod.");
+    }
+
+    document.getElementById("codeResult").textContent = data.code;
+    output.style.display = "block";
+    message.textContent = "✓ Kod berjaya dijana!";
+
+  } catch (error) {
+    message.textContent = "Ralat: " + error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "✨ Generate Code";
+  }
+}
+
+function copyCode() {
+  const code = document.getElementById("codeResult").textContent;
+
+  navigator.clipboard.writeText(code)
+    .then(() => alert("Kod berjaya disalin!"))
+    .catch(() => alert("Tidak dapat menyalin kod."));
+}
+
+function downloadCode() {
+  const code = document.getElementById("codeResult").textContent;
+  const blob = new Blob([code], { type: "text/plain" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+
+  a.href = url;
+  a.download = "generated-code.txt";
+  a.click();
+
+  URL.revokeObjectURL(url);
+}
+</script>
+
+</body>
+</html>
